@@ -1,0 +1,6 @@
+$kind: http-request
+url: http://127.0.0.1:8000/api/members/1/return-book/1
+method: PATCH
+headers:
+  Accept: application/json
+order: 4000
