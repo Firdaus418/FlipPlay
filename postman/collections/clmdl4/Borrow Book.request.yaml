@@ -1,0 +1,9 @@
+$kind: http-request
+url: http://127.0.0.1:8000/api/members/1/borrow-book
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: "{\r\n  \"book_id\": 1\r\n}"
+order: 2000

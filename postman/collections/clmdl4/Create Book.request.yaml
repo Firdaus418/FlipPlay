@@ -1,0 +1,15 @@
+$kind: http-request
+url: http://127.0.0.1:8000/api/books
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: "{\r
+
+    \  \"title\": \"Laskar Pelangi\",\r
+
+    \  \"author\": \"Andrea Hirata\"\r
+
+    }"
+order: 1000

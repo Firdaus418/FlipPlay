@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Vibe Grid (Kitsu API) - FlipPlay!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white font-sans min-h-screen flex flex-col justify-between">
+
+    <!-- NAVBAR -->
+    <header class="bg-gray-900/90 border-b border-gray-800 sticky top-0 z-50 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+            <a href="index.html" class="text-2xl font-bold tracking-wider text-indigo-500">
+                Flip<span class="text-white">Play</span><span class="text-pink-500">!</span>
+            </a>
+                <a href="index.html" class="text-xs sm:text-sm font-medium text-gray-400 hover:text-white transition-colors">
+                    &larr; Beranda
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="max-w-7xl mx-auto px-4 py-10 w-full flex-grow">
+        
+        <!-- HEADER TITLE -->
+        <div class="text-center mb-10">
+            <span class="inline-block px-3 py-1 mb-3 text-xs font-semibold tracking-wider text-indigo-400 bg-indigo-950/60 border border-indigo-800/50 rounded-full">
+                Kitsu REST API
+            </span>
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-white mb-3">The Vibe Grid</h1>
+            <p class="text-gray-400 max-w-xl mx-auto text-sm sm:text-base">
+                Temukan anime favoritmu berdasarkan filter aura & pencarian real-time via Kitsu.io API.
+            </p>
+        </div>
+
+        <!-- SEARCH & AURA DISCOVERY CONTROLS -->
+        <div class="bg-gray-950/80 border border-gray-800 p-6 rounded-2xl shadow-xl mb-10 space-y-6">
+            
+            <!-- 1. UNIFIED SEARCH INPUT -->
+            <div>
+                <label for="search-input" class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">
+                    Unified Search
+                </label>
+                <div class="relative">
+                    <input 
+                        type="text" 
+                        id="search-input" 
+                        placeholder="Cari judul anime (misal: Attack on Titan, Cowboy Bebop)..." 
+                        class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 pl-11 text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all text-sm"
+                    >
+                    <svg class="w-5 h-5 text-gray-500 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 2. AURA-BASED DISCOVERY BUTTONS -->
+            <div>
+                <span class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
+                    Aura-Based Discovery
+                </span>
+                <div class="flex flex-wrap gap-2.5" id="aura-buttons">
+                    <button data-aura="ALL" class="aura-btn bg-indigo-600 text-white text-xs font-semibold px-4 py-2 rounded-xl border border-indigo-500 transition-all">
+                        ✨ All Vibes
+                    </button>
+                    <button data-aura="HIGH_ENERGY" class="aura-btn bg-gray-900 hover:bg-gray-800 text-gray-300 text-xs font-semibold px-4 py-2 rounded-xl border border-gray-700 transition-all">
+                        ⚡ High Energy (TV / Action)
+                    </button>
+                    <button data-aura="MELANCHOLY" class="aura-btn bg-gray-900 hover:bg-gray-800 text-gray-300 text-xs font-semibold px-4 py-2 rounded-xl border border-gray-700 transition-all">
+                        🌧️ Melancholy (Movie / OVA)
+                    </button>
+                    <button data-aura="BINGE_MODE" class="aura-btn bg-gray-900 hover:bg-gray-800 text-gray-300 text-xs font-semibold px-4 py-2 rounded-xl border border-gray-700 transition-all">
+                        🍿 Binge Mode (Rating High ≥ 8.0)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- STATE 1: LOADING STATE -->
+        <div id="loading-state" class="flex flex-col items-center justify-center py-20">
+            <div class="w-12 h-12 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+            <p class="text-indigo-400 text-sm font-semibold tracking-wide">Sedang menyelaraskan energi Aura via Kitsu API...</p>
+        </div>
+
+        <!-- STATE 2: ERROR STATE -->
+        <div id="error-state" class="hidden max-w-lg mx-auto bg-red-500/10 border border-red-500/40 p-6 rounded-2xl text-center">
+            <div class="text-red-400 text-4xl mb-3">&#9888;</div>
+            <h3 class="text-lg font-bold text-red-400 mb-1">Gagal Memuat Data</h3>
+            <p id="error-message" class="text-sm text-gray-400 mb-4">Terjadi masalah koneksi atau server Kitsu API.</p>
+            <button onclick="fetchAnimeGrid()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors">
+                Coba Lagi
+            </button>
+        </div>
+
+        <!-- STATE 3: EMPTY RESULT STATE -->
+        <div id="empty-state" class="hidden text-center py-16">
+            <p class="text-gray-500 text-lg">Tidak ada anime yang cocok dengan aura / pencarian kamu.</p>
+        </div>
+
+        <!-- STATE 4: THE VIBE GRID CONTAINER -->
+        <div id="anime-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 hidden"></div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-gray-950 border-t border-gray-800 text-gray-500 text-xs py-6 text-center">
+        <p>&copy; 2026 FlipPlay - The Vibe Grid (Kitsu API Demo Modul 2)</p>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // Endpoint Kitsu API (diambil 20 data agar pilihan grid & filter aura lebih variatif)
+        const KITSU_API_URL = 'https://kitsu.app/api/edge/anime?page[limit]=20';
+
+        // DOM Elements
+        const loadingState = document.getElementById('loading-state');
+        const errorState = document.getElementById('error-state');
+        const errorMessage = document.getElementById('error-message');
+        const emptyState = document.getElementById('empty-state');
+        const animeGrid = document.getElementById('anime-grid');
+        const searchInput = document.getElementById('search-input');
+        const auraButtons = document.querySelectorAll('.aura-btn');
+
+        // State variabel lokal
+        let masterAnimeList = [];
+        let activeAura = 'ALL';
+
+        // 1. FETCH API DENGAN RESPONSE.OK CHECK
+        async function fetchAnimeGrid() {
+            // Reset Tampilan State
+            loadingState.classList.remove('hidden');
+            errorState.classList.add('hidden');
+            emptyState.classList.add('hidden');
+            animeGrid.classList.add('hidden');
+
+            try {
+                const response = await fetch(KITSU_API_URL, {
+                    headers: {
+                        'Accept': 'application/vnd.api+json',
+                        'Content-Type': 'application/vnd.api+json'
+                    }
+                });
+
+                // Check response.ok (Sesuai Materi Modul Bab 9.3)
+                if (!response.ok) {
+                    throw new Error(`HTTP Error Status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                masterAnimeList = result.data || [];
+
+                // Sembunyikan loading state
+                loadingState.classList.add('hidden');
+
+                // Render awal
+                applyFilters();
+
+            } catch (error) {
+                console.error('Fetch error:', error);
+                loadingState.classList.add('hidden');
+                errorMessage.textContent = error.message || 'Gagal terhubung ke REST API Kitsu.';
+                errorState.classList.remove('hidden');
+            }
+        }
+
+        // 2. LOGIKA FILTERING (SEARCH & AURA DISCOVERY)
+        function applyFilters() {
+            const keyword = searchInput.value.toLowerCase().trim();
+
+            // Filter menggunakan Array Method .filter()
+            const filteredList = masterAnimeList.filter(anime => {
+                const attr = anime.attributes || {};
+                const canonicalTitle = (attr.canonicalTitle || '').toLowerCase();
+                const englishTitle = (attr.titles?.en || '').toLowerCase();
+
+                // Filter 1: Unified Search (Judul)
+                const titleMatch = canonicalTitle.includes(keyword) || englishTitle.includes(keyword);
+
+                // Filter 2: Aura-Based Discovery
+                let auraMatch = true;
+                const subtype = (attr.subtype || '').toLowerCase();
+                const score = attr.averageRating ? parseFloat(attr.averageRating) / 10 : 0;
+
+                if (activeAura === 'HIGH_ENERGY') {
+                    // Filter kategori subtype TV / Special
+                    auraMatch = subtype === 'tv' || subtype === 'special';
+                } else if (activeAura === 'MELANCHOLY') {
+                    // Filter kategori subtype Movie / OVA
+                    auraMatch = subtype === 'movie' || subtype === 'ova';
+                } else if (activeAura === 'BINGE_MODE') {
+                    // Filter rating tinggi (Score >= 8.0)
+                    auraMatch = score >= 8.0;
+                }
+
+                return titleMatch && auraMatch;
+            });
+
+            // Tampilkan empty state jika hasil penyaringan kosong
+            if (filteredList.length === 0) {
+                animeGrid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                animeGrid.classList.remove('hidden');
+                renderGridCards(filteredList);
+            }
+        }
+
+        // 3. RENDER DATA KE CARD MENGGUNAKAN TEMPLATE LITERAL & MAP
+        function renderGridCards(animeList) {
+            // Menggunakan .map() & .join('') untuk menyusun elemen HTML dinamis
+            const cardsHTML = animeList.map(anime => {
+                const attr = anime.attributes;
+                const title = attr.canonicalTitle || 'Tanpa Judul';
+                const image = attr.posterImage ? attr.posterImage.small : 'https://via.placeholder.com/300x400';
+                
+                // Konversi rating Kitsu (0-100) ke skala 10
+                const score = attr.averageRating ? (parseFloat(attr.averageRating) / 10).toFixed(1) : 'N/A';
+                const type = attr.subtype ? attr.subtype.toUpperCase() : 'TV';
+                const episodes = attr.episodeCount || '?';
+                const synopsis = attr.synopsis || 'Tidak ada deskripsi.';
+                const detailUrl = `https://kitsu.app/anime/${anime.id}`;
+
+                return `
+                    <div class="bg-gray-950 border border-gray-800 rounded-2xl overflow-hidden shadow-lg hover:border-indigo-500/50 hover:shadow-indigo-500/10 transition-all flex flex-col justify-between group">
+                        <div class="relative bg-gray-900 overflow-hidden">
+                            <img src="${image}" alt="${title}" class="w-full h-72 object-cover group-hover:scale-105 transition-transform duration-500">
+                            <span class="absolute top-3 right-3 bg-indigo-600/90 backdrop-blur-md text-white text-xs font-bold px-2.5 py-1 rounded-full shadow">
+                                &#9733; ${score}
+                            </span>
+                            <span class="absolute bottom-3 left-3 bg-gray-900/80 backdrop-blur-md text-gray-300 text-[10px] font-semibold px-2 py-0.5 rounded border border-gray-700">
+                                ${type}
+                            </span>
+                        </div>
+                        <div class="p-5 flex-grow flex flex-col justify-between">
+                            <div>
+                                <h3 class="text-base font-bold text-white line-clamp-1 group-hover:text-indigo-400 transition-colors" title="${title}">${title}</h3>
+                                <p class="text-xs text-gray-400 mt-2 line-clamp-3 leading-relaxed">${synopsis}</p>
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-gray-800 flex justify-between items-center text-xs text-gray-500">
+                                <span>Episode: ${episodes}</span>
+                                <a href="${detailUrl}" target="_blank" rel="noopener noreferrer" class="text-indigo-400 hover:text-indigo-300 font-medium transition-colors">
+                                    Detail &rarr;
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            animeGrid.innerHTML = cardsHTML;
+        }
+
+        // 4. EVENT HANDLERS (2 Jenis Event Handling: input & click)
+        
+        // Event 1: Event 'input' untuk Unified Search Real-time
+        searchInput.addEventListener('input', applyFilters);
+
+        // Event 2: Event 'click' untuk Aura-Based Discovery Buttons
+        auraButtons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                // Update styling tombol aktif
+                auraButtons.forEach(b => {
+                    b.className = 'aura-btn bg-gray-900 hover:bg-gray-800 text-gray-300 text-xs font-semibold px-4 py-2 rounded-xl border border-gray-700 transition-all';
+                });
+                
+                e.currentTarget.className = 'aura-btn bg-indigo-600 text-white text-xs font-semibold px-4 py-2 rounded-xl border border-indigo-500 transition-all';
+
+                // Set active aura & jalankan filter
+                activeAura = e.currentTarget.getAttribute('data-aura');
+                applyFilters();
+            });
+        });
+
+        // Inisialisasi Ambil Data saat Halaman Selesai Dimuat
+        document.addEventListener('DOMContentLoaded', fetchAnimeGrid);
+    </script>
+</body>
+</html>

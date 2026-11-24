@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlipPlay!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white font-sans">
+
+    <!-- NAVBAR -->
+    <header class="sticky top-0 z-50 bg-gray-900/90 backdrop-blur-md border-b border-gray-800">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between relative">
+            
+            <!-- LOGO -->
+            <div class="flex items-center gap-2">
+                <a href="#" class="text-2xl font-bold tracking-wider text-indigo-500">
+                    Flip<span class="text-white">Play</span><span class="text-pink-500">!</span>
+                </a>
+            </div>
+
+            <!-- ACTION BUTTON & HAMBURGER BUTTON -->
+            <div class="flex items-center gap-3">
+                <!-- Tombol Utama -->
+                <a href="#features" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-all shadow-lg shadow-indigo-500/20">
+                    Mulai Nonton
+                </a>
+
+                <!-- Tombol Hamburger (Berfungsi di Mobile & Desktop) -->
+                <button id="menu-btn" type="button" aria-label="Toggle Menu" class="bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white p-2 rounded-lg border border-gray-700 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- HAMBURGER DROPDOWN MENU -->
+<div id="dropdown-menu" class="hidden absolute top-16 right-4 sm:right-6 lg:right-8 w-60 bg-gray-950/95 border border-gray-800 rounded-2xl shadow-2xl p-3 backdrop-blur-md z-50">
+    <ul class="space-y-1 text-sm font-medium text-gray-300">
+        <li>
+            <a href="#hero" class="dropdown-item block px-4 py-2.5 rounded-xl hover:bg-indigo-600/20 hover:text-indigo-400 transition-colors">
+                Beranda
+            </a>
+        </li>
+        <li>
+            <a href="#features" class="dropdown-item block px-4 py-2.5 rounded-xl hover:bg-indigo-600/20 hover:text-indigo-400 transition-colors">
+                Katalog
+            </a>
+        </li>
+        <li>
+            <a href="#contact" class="dropdown-item block px-4 py-2.5 rounded-xl hover:bg-indigo-600/20 hover:text-indigo-400 transition-colors">
+                Kontak
+            </a>
+        </li>
+        <li class="pt-2 mt-1 border-t border-gray-800 space-y-1">
+            <a href="vibe-grid.html" class="dropdown-item block px-4 py-2.5 rounded-xl text-pink-400 hover:bg-pink-600/20 font-semibold transition-colors">
+                The Vibe Grid
+            </a>
+    <!--        <a href="api-catalog.html" class="dropdown-item block px-4 py-2.5 rounded-xl text-indigo-400 hover:bg-indigo-600/20 font-semibold transition-colors">
+                Katalog Anime
+            </a> -->
+        </li>
+    </ul>
+</div>
+
+        </nav>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main>
+        <!-- === START HERO SECTION === -->
+        <section id="hero" class="relative py-20 lg:py-32 overflow-hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+                
+                <!-- Badge Highlight -->
+                <span class="inline-block px-4 py-1.5 mb-6 text-xs font-semibold tracking-wider text-indigo-400 bg-indigo-950/60 border border-indigo-800/50 rounded-full">
+                    Platform hiburan orang jomblo
+                </span> 
+
+                <!-- Main Heading -->
+                <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight mb-6 leading-tight">
+                    Streaming Video & Reading <br class="hidden sm:inline">
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-500">
+                        Dalam satu aplikasi
+                    </span>
+                </h1>
+
+                <!-- Subtitle / Deskripsi -->
+                <p class="max-w-2xl mx-auto text-lg text-gray-400 mb-8">
+                    Nikmati ribuan judul anime, drama, manga, hingga light novel favoritmu kapan saja dan di mana saja tanpa perlu berpindah aplikasi.
+                </p>
+
+                <!-- Wrapper Tombol -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <a href="#features" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-8 py-3.5 rounded-xl transition-all shadow-lg shadow-indigo-500/25">
+                        Mulai Jelajahi
+                    </a>
+                    <a href="#contact" class="w-full sm:w-auto bg-gray-800 hover:bg-gray-700 text-gray-300 font-semibold px-8 py-3.5 rounded-xl border border-gray-700 transition-all">
+                        Hubungi Kami
+                    </a>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- === START CONTENT SECTION === -->
+        <section id="features" class="py-16 bg-gray-950/50 border-y border-gray-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <!-- Judul Section -->
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                        Semua Hiburan dalam Satu Genggaman
+                    </h2>
+                    <p class="mt-3 text-gray-400 max-w-xl mx-auto">
+                        FlipPlay menggabungkan dua pengalaman hiburan terbaik tanpa hambatan.
+                    </p>
+                </div>
+
+                <!-- Grid Card 4 Katalog Utama (DIKEMBALIKAN GAMBAR ASLI) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Card 1: Anime -->
+                    <div class="group relative rounded-2xl overflow-hidden border border-gray-800 hover:border-indigo-500/50 transition-all h-72 flex flex-col justify-end p-6">
+                        <img src="image/anime.png" alt="Anime" class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-gray-950 via-gray-950/50 to-transparent"></div>
+                        <h3 class="relative z-10 text-xl font-bold text-white group-hover:text-indigo-400 transition-colors">
+                            Streaming Anime
+                        </h3>
+                    </div>
+
+                    <!-- Card 2: Drama -->
+                    <div class="group relative rounded-2xl overflow-hidden border border-gray-800 hover:border-pink-500/50 transition-all h-72 flex flex-col justify-end p-6">
+                        <img src="image/drama.jpg" alt="Drama" class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-gray-950 via-gray-950/50 to-transparent"></div>
+                        <h3 class="relative z-10 text-xl font-bold text-white group-hover:text-pink-400 transition-colors">
+                            Serial Drama
+                        </h3>
+                    </div>
+
+                    <!-- Card 3: Manga -->
+                    <div class="group relative rounded-2xl overflow-hidden border border-gray-800 hover:border-purple-500/50 transition-all h-72 flex flex-col justify-end p-6">
+                        <img src="image/manga.jpg" alt="Manga" class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-gray-950 via-gray-950/50 to-transparent"></div>
+                        <h3 class="relative z-10 text-xl font-bold text-white group-hover:text-purple-400 transition-colors">
+                            Digital Manga
+                        </h3>
+                    </div>
+
+                    <!-- Card 4: Light Novel -->
+                    <div class="group relative rounded-2xl overflow-hidden border border-gray-800 hover:border-amber-500/50 transition-all h-72 flex flex-col justify-end p-6">
+                        <img src="image/novel.jpg" alt="Light Novel" class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-gray-950 via-gray-950/50 to-transparent"></div>
+                        <h3 class="relative z-10 text-xl font-bold text-white group-hover:text-amber-400 transition-colors">
+                            Light Novel
+                        </h3>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- === START CONTACT FORM SECTION === -->
+        <section id="contact" class="py-20 bg-gray-900">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+                
+                <!-- Judul Section -->
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                        Hubungi Tim FlipPlay
+                    </h2>
+                    <p class="mt-3 text-gray-400">
+                        Punya pertanyaan atau ingin menjadi penguji versi beta? Kirimkan pesanmu di bawah ini.
+                    </p>
+                </div>
+
+                <!-- Form Card -->
+                <div class="bg-gray-950/80 border border-gray-800 p-8 rounded-2xl shadow-xl backdrop-blur-sm">
+                    <!-- Alert Notifikasi JS -->
+                    <div id="form-alert" class="hidden mb-6 p-4 rounded-xl text-sm font-medium"></div>
+
+                    <form id="contact-form" novalidate class="space-y-6">
+                        
+                        <!-- Field Nama & Email -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div>
+                                <label for="name" class="block text-sm font-medium text-gray-300 mb-2">
+                                    Nama Lengkap
+                                </label>
+                                <input 
+                                    type="text" 
+                                    id="name" 
+                                    name="name" 
+                                    placeholder="Masukkan nama kamu"
+                                    class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
+                                >
+                            </div>
+
+                            <div>
+                                <label for="email" class="block text-sm font-medium text-gray-300 mb-2">
+                                    Alamat Email
+                                </label>
+                                <input 
+                                    type="email" 
+                                    id="email" 
+                                    name="email" 
+                                    placeholder="nama@email.com"
+                                    class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Input Subjek -->
+                        <div>
+                            <label for="subject" class="block text-sm font-medium text-gray-300 mb-2">
+                                Subjek Pesan
+                            </label>
+                            <input 
+                                type="text" 
+                                id="subject" 
+                                name="subject" 
+                                placeholder="Contoh: Pertanyaan Akses Beta"
+                                class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
+                            >
+                        </div>
+
+                        <!-- Input Textarea Pesan -->
+                        <div>
+                            <label for="message" class="block text-sm font-medium text-gray-300 mb-2">
+                                Pesan
+                            </label>
+                            <textarea 
+                                id="message" 
+                                name="message" 
+                                rows="4" 
+                                placeholder="Tuliskan pesan atau masukanmu di sini..."
+                                class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors resize-none"
+                            ></textarea>
+                        </div>
+
+                        <!-- Tombol Submit -->
+                        <button 
+                            type="submit" 
+                            class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3.5 px-6 rounded-xl transition-all shadow-lg shadow-indigo-500/25 active:scale-[0.99]"
+                        >
+                            Kirim Pesan
+                        </button>
+
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- === START FOOTER === -->
+    <footer class="bg-gray-950 border-t border-gray-800 text-gray-400 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                
+                <!-- Kolom 1: About / Brand -->
+                <div class="md:col-span-2">
+                    <a href="#" class="text-2xl font-bold text-indigo-500 tracking-wider">
+                        Flip<span class="text-white">Play</span><span class="text-pink-500">!</span>
+                    </a>
+                    <p class="mt-3 text-sm text-gray-400 max-w-sm leading-relaxed">
+                        Platform hiburan generasi baru yang mengintegrasikan layanan streaming video dan digital reading dalam satu pengalaman terpadu.
+                    </p>
+                </div>
+
+                <!-- Kolom 2: Navigasi Cepat -->
+                <div>
+                    <h4 class="text-white font-semibold text-sm mb-4">Navigasi</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#hero" class="hover:text-indigo-400 transition-colors">Beranda</a></li>
+                        <li><a href="#features" class="hover:text-indigo-400 transition-colors">Katalog</a></li>
+                        <li><a href="#contact" class="hover:text-indigo-400 transition-colors">Kontak</a></li>
+                    </ul>
+                </div>
+
+                <!-- Kolom 3: Katalog -->
+                <div>
+                    <h4 class="text-white font-semibold text-sm mb-4">Kategori</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#features" class="hover:text-indigo-400 transition-colors">Streaming Anime</a></li>
+                        <li><a href="#features" class="hover:text-indigo-400 transition-colors">Serial Drama</a></li>
+                        <li><a href="#features" class="hover:text-indigo-400 transition-colors">Digital Manga</a></li>
+                        <li><a href="#features" class="hover:text-indigo-400 transition-colors">Light Novel</a></li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <!-- Divider Line & Copyright -->
+            <div class="border-t border-gray-800/80 pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-4">
+                <p>&copy; 2026 FlipPlay. All rights reserved.</p>
+            </div>
+
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT INTERAKSI -->
+    <script>
+        // 1. HAMBURGER DROPDOWN TOGGLE
+        const menuBtn = document.getElementById('menu-btn');
+        const dropdownMenu = document.getElementById('dropdown-menu');
+
+        menuBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            dropdownMenu.classList.toggle('hidden');
+        });
+
+        document.querySelectorAll('.dropdown-item').forEach(item => {
+            item.addEventListener('click', () => {
+                dropdownMenu.classList.add('hidden');
+            });
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!dropdownMenu.contains(e.target) && !menuBtn.contains(e.target)) {
+                dropdownMenu.classList.add('hidden');
+            }
+        });
+
+        // 2. VALIDASI FORM KONTAK
+        const contactForm = document.getElementById('contact-form');
+        const formAlert = document.getElementById('form-alert');
+
+        contactForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const subject = document.getElementById('subject').value.trim();
+            const message = document.getElementById('message').value.trim();
+
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            if (!name || !email || !subject || !message) {
+                showAlert('Gagal! Semua kolom formulir wajib diisi.', 'error');
+                return;
+            }
+
+            if (!emailPattern.test(email)) {
+                showAlert('Gagal! Format alamat email tidak valid.', 'error');
+                return;
+            }
+
+            showAlert('Pesan berhasil dikirim! Tim FlipPlay akan segera menghubungi kamu.', 'success');
+            contactForm.reset();
+        });
+
+        function showAlert(msg, type) {
+            formAlert.textContent = msg;
+            formAlert.classList.remove('hidden', 'bg-red-500/10', 'border-red-500/50', 'text-red-400', 'bg-emerald-500/10', 'border-emerald-500/50', 'text-emerald-400');
+            
+            if (type === 'error') {
+                formAlert.classList.add('bg-red-500/10', 'border', 'border-red-500/50', 'text-red-400');
+            } else {
+                formAlert.classList.add('bg-emerald-500/10', 'border', 'border-emerald-500/50', 'text-emerald-400');
+            }
+        }
+    </script>
+</body>
+</html>
