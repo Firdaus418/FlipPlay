@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+
+class Media extends Model
+{
+    use HasFactory;
+
+    protected $table = 'media';
+
+    protected $fillable = [
+        'code',
+        'title',
+        'media_type',
+        'category',
+        'genre',
+        'release_year',
+        'rating',
+        'available',
+        'studio',
+        'total_episodes',
+        'duration_per_episode',
+        'author',
+        'total_chapters',
+        'total_volumes',
+    ];
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'release_year' => 'integer',
+            'rating' => 'float',
+            'available' => 'boolean',
+            'total_episodes' => 'integer',
+            'duration_per_episode' => 'integer',
+            'total_chapters' => 'integer',
+            'total_volumes' => 'integer',
+        ];
+    }
+
+    /**
+     * Daftar pengguna yang menyimpan media ini ke dalam koleksi mereka.
+     */
+    public function users(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'media_user')->withTimestamps();
+    }
+
+    /**
+     * Label tipe layanan sesuai representasi Modul 3.
+     */
+    public function getMediaTypeLabel(): string
+    {
+        return $this->media_type === 'video' ? 'Streaming Video' : 'Digital Reading';
+    }
+}
