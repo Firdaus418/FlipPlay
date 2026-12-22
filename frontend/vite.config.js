@@ -18,6 +18,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         index: resolve(__dirname, 'index.html'),
+        vibeGrid: resolve(__dirname, 'vibe-grid.html'),
         login: resolve(__dirname, 'login.html'),
         register: resolve(__dirname, 'register.html'),
         creatorStudio: resolve(__dirname, 'creator-studio.html'),

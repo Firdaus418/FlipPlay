@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Vibe Grid (Kitsu API) — FlipPlay!</title>
+  <link rel="stylesheet" href="/src/styles/main.css" />
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex flex-col">
+  <div id="navbar-mount"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full flex-grow">
+    <!-- Header Title -->
+    <div class="text-center mb-10">
+      <span class="inline-block px-3.5 py-1 mb-3 text-xs font-semibold tracking-wider text-indigo-300 bg-indigo-950/70 border border-indigo-800/60 rounded-full">
+        Kitsu REST API
+      </span>
+      <h1 class="text-3xl sm:text-5xl font-extrabold text-white mb-3 tracking-tight">The Vibe Grid</h1>
+      <p class="text-gray-400 max-w-xl mx-auto text-sm sm:text-base">
+        Temukan anime berdasarkan filter aura dan pencarian real-time langsung dari Kitsu.io Public API.
+      </p>
+    </div>
+
+    <!-- Search & Aura Discovery Controls -->
+    <div class="bg-gray-950/80 border border-gray-800 p-5 sm:p-6 rounded-2xl shadow-xl mb-10 space-y-5">
+      <div>
+        <label for="search-input" class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">
+          Unified Search
+        </label>
+        <div class="relative">
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Cari judul anime..."
+            class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 pl-11 text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all text-sm"
+          />
+          <svg class="w-5 h-5 text-gray-500 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+          </svg>
+        </div>
+      </div>
+
+      <div>
+        <span class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2.5">
+          Aura-Based Discovery
+        </span>
+        <div class="flex flex-wrap gap-2.5" id="aura-buttons">
+          <button type="button" data-aura="ALL" class="aura-btn bg-indigo-600 text-white text-xs font-semibold px-4 py-2 rounded-xl border border-indigo-500 transition-all">
+            All Vibes
+          </button>
+          <button type="button" data-aura="HIGH_ENERGY" class="aura-btn bg-gray-900 hover:bg-gray-800 text-gray-300 text-xs font-semibold px-4 py-2 rounded-xl border border-gray-700 transition-all">
+            High Energy (TV / Special)
+          </button>
+          <button type="button" data-aura="MELANCHOLY" class="aura-btn bg-gray-900 hover:bg-gray-800 text-gray-300 text-xs font-semibold px-4 py-2 rounded-xl border border-gray-700 transition-all">
+            Melancholy (Movie / OVA)
+          </button>
+          <button type="button" data-aura="BINGE_MODE" class="aura-btn bg-gray-900 hover:bg-gray-800 text-gray-300 text-xs font-semibold px-4 py-2 rounded-xl border border-gray-700 transition-all">
+            Binge Mode (Rating &ge; 8.0)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loading-state" class="flex flex-col items-center justify-center py-20">
+      <div class="w-11 h-11 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+      <p class="text-indigo-300 text-sm font-semibold tracking-wide">Memuat daftar anime dari Kitsu API...</p>
+    </div>
+
+    <!-- Error State -->
+    <div id="error-state" class="hidden max-w-lg mx-auto bg-red-500/10 border border-red-500/40 p-6 rounded-2xl text-center">
+      <h3 class="text-lg font-bold text-red-300 mb-1">Gagal Memuat Data</h3>
+      <p id="error-message" class="text-sm text-gray-300 mb-4">Terjadi masalah koneksi atau server Kitsu API.</p>
+      <button type="button" id="retry-btn" class="bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors">
+        Coba Lagi
+      </button>
+    </div>
+
+    <!-- Empty Result State -->
+    <div id="empty-state" class="hidden max-w-lg mx-auto bg-gray-950/70 border border-gray-800 rounded-2xl p-10 text-center">
+      <h3 class="text-lg font-bold text-gray-200 mb-1">Tidak Ada Anime Ditemukan</h3>
+      <p class="text-sm text-gray-400">Tidak ada anime yang cocok dengan filter aura atau kata kunci pencarianmu.</p>
+    </div>
+
+    <!-- Anime Grid Container -->
+    <div id="anime-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 hidden"></div>
+  </main>
+
+  <footer class="bg-gray-950 border-t border-gray-800 text-gray-500 text-xs py-6 text-center">
+    <p>&copy; 2026 FlipPlay! &mdash; The Vibe Grid (Kitsu Public API)</p>
+  </footer>
+
+  <script type="module" src="/src/pages/vibeGrid.js"></script>
+</body>
+</html>
