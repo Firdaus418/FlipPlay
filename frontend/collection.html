@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Koleksi Saya — FlipPlay!</title>
+  <link rel="stylesheet" href="/src/styles/main.css" />
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex flex-col">
+  <div id="navbar-mount"></div>
+
+  <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full">
+    <!-- Loading -->
+    <div id="collection-loading" class="flex flex-col items-center justify-center py-28">
+      <div class="w-12 h-12 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+      <p class="text-indigo-300 text-sm font-semibold">Memuat koleksi pribadimu...</p>
+    </div>
+
+    <!-- Unauthenticated (401) -->
+    <div id="collection-unauth" class="hidden max-w-xl mx-auto my-12 bg-gray-950 border border-red-500/40 rounded-2xl p-8 text-center shadow-2xl">
+      <span class="inline-block text-[11px] font-bold tracking-wider uppercase px-3 py-1 rounded-full bg-red-500/20 text-red-300 border border-red-500/30 mb-3">
+        HTTP 401
+      </span>
+      <h1 class="text-2xl font-bold text-white mb-2">Login Diperlukan</h1>
+      <p id="collection-unauth-message" class="text-sm text-gray-400 mb-6">Koleksi pribadi adalah route protected. Silakan login terlebih dahulu.</p>
+      <a href="login.html?reason=auth_required" class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors">
+        Masuk ke Akun
+      </a>
+    </div>
+
+    <!-- Authenticated Content -->
+    <div id="collection-workspace" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 class="text-3xl font-extrabold tracking-tight">Koleksi Saya</h1>
+          <p id="collection-subtitle" class="text-sm text-gray-400 mt-1">Daftar konten favorit yang tersimpan di akunmu.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="collection-refresh-btn"
+            class="bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-200 text-xs font-semibold px-4 py-2 rounded-xl transition-colors"
+          >
+            Refresh
+          </button>
+          <a href="index.html" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-colors">
+            Jelajahi Katalog
+          </a>
+        </div>
+      </div>
+
+      <div id="collection-banner" class="hidden"></div>
+
+      <div id="collection-error" class="hidden bg-red-500/10 border border-red-500/40 rounded-2xl p-6 text-center">
+        <p id="collection-error-message" class="text-sm text-red-300 mb-3">Gagal memuat koleksi.</p>
+        <button type="button" id="collection-retry-btn" class="bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-4 py-2 rounded-lg">
+          Coba Lagi
+        </button>
+      </div>
+
+      <div id="collection-empty" class="hidden bg-gray-950/70 border border-gray-800 rounded-2xl p-12 text-center">
+        <h2 class="text-lg font-bold text-gray-200">Koleksi Masih Kosong</h2>
+        <p class="text-sm text-gray-400 mt-1 mb-5">Tambahkan anime, drama, manga, atau light novel dari halaman katalog utama.</p>
+        <a href="index.html" class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors">
+          Buka Katalog
+        </a>
+      </div>
+
+      <div id="collection-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+    </div>
+  </main>
+
+  <footer class="bg-gray-950 border-t border-gray-800 text-gray-500 text-xs py-6 text-center">
+    <p>&copy; 2026 FlipPlay! &mdash; Protected Route (JWT Bearer)</p>
+  </footer>
+
+  <script type="module" src="/src/pages/collection.js"></script>
+</body>
+</html>

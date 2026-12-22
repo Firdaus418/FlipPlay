@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masuk — FlipPlay!</title>
+  <link rel="stylesheet" href="/src/styles/main.css" />
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex flex-col">
+  <div id="navbar-mount"></div>
+
+  <main class="flex-grow flex items-center justify-center px-4 py-12">
+    <div class="w-full max-w-md space-y-6">
+      <div class="text-center">
+        <h1 class="text-3xl font-extrabold tracking-tight">Masuk ke FlipPlay!</h1>
+        <p class="text-sm text-gray-400 mt-2">Autentikasi menggunakan JWT Bearer Token.</p>
+      </div>
+
+      <div class="bg-gray-950/90 border border-gray-800 rounded-2xl p-6 sm:p-8 shadow-2xl">
+        <div id="login-banner" class="hidden mb-5"></div>
+
+        <form id="login-form" novalidate class="space-y-4">
+          <div>
+            <label for="email" class="block text-sm font-medium text-gray-300 mb-1.5">Email</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="nama@email.com"
+              class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+            />
+            <p data-error-for="email" class="hidden text-xs text-red-400 mt-1.5"></p>
+          </div>
+
+          <div>
+            <label for="password" class="block text-sm font-medium text-gray-300 mb-1.5">Password</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="Masukkan password"
+              class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+            />
+            <p data-error-for="password" class="hidden text-xs text-red-400 mt-1.5"></p>
+          </div>
+
+          <button
+            type="submit"
+            id="login-submit-btn"
+            class="w-full mt-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-4 rounded-xl transition-all shadow-lg shadow-indigo-500/20"
+          >
+            Masuk
+          </button>
+        </form>
+
+        <div class="mt-6 pt-5 border-t border-gray-800">
+          <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2.5">Akun Demo (Seeder)</p>
+          <div class="grid grid-cols-1 gap-2 text-xs text-gray-300">
+            <div class="bg-gray-900 border border-gray-800 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+              <div>
+                <span class="font-semibold text-pink-300">CREATOR:</span>
+                <code class="text-gray-300 ml-1">shofwan@flipplay.test</code>
+              </div>
+              <span class="text-gray-500">password</span>
+            </div>
+            <div class="bg-gray-900 border border-gray-800 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+              <div>
+                <span class="font-semibold text-indigo-300">USER:</span>
+                <code class="text-gray-300 ml-1">budi@flipplay.test</code>
+              </div>
+              <span class="text-gray-500">password</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="mt-6 text-center text-sm text-gray-400">
+          Belum punya akun?
+          <a href="register.html" class="text-indigo-400 hover:text-indigo-300 font-semibold">Daftar sekarang</a>
+        </p>
+      </div>
+
+      <!-- Protected Endpoint Test Panel (verifies 401 after logout) -->
+      <div class="bg-gray-950/75 border border-gray-800 rounded-2xl p-5 shadow-xl">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold text-white">Uji Akses Protected</h2>
+            <p class="text-xs text-gray-400 mt-1">Panggil <code class="text-indigo-300">GET /api/auth/me</code> untuk memastikan token ditolak (HTTP 401) setelah logout.</p>
+          </div>
+          <button
+            type="button"
+            id="check-protected-btn"
+            class="shrink-0 bg-gray-800 hover:bg-gray-700 border border-gray-700 text-xs font-semibold text-gray-200 px-3.5 py-2 rounded-xl transition-colors"
+          >
+            Uji Sekarang
+          </button>
+        </div>
+        <div id="protected-result" class="hidden mt-3"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-gray-950 border-t border-gray-800 text-gray-500 text-xs py-6 text-center">
+    <p>&copy; 2026 FlipPlay! &mdash; Auth JWT &amp; Role-Based Access</p>
+  </footer>
+
+  <script type="module" src="/src/pages/login.js"></script>
+</body>
+</html>

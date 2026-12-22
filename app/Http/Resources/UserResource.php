@@ -20,6 +20,7 @@ class UserResource extends JsonResource
             'username' => $this->username,
             'email' => $this->email,
             'subscription_plan' => $this->subscription_plan,
+            'role' => $this->role,
             'added_at' => $this->whenPivotLoaded('media_user', fn () => $this->pivot->created_at?->toISOString()),
             'collection_count' => $this->whenLoaded('media', fn () => $this->media->count()),
             'collection' => MediaResource::collection($this->whenLoaded('media')),

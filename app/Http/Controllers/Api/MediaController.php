@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Api\Concerns\ManagesMedia;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreMediaRequest;
 use App\Http\Requests\UpdateMediaRequest;
@@ -13,32 +14,29 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class MediaController extends Controller
 {
+    use ManagesMedia;
+
     /**
-     * Menampilkan daftar seluruh media beserta filter pencarian judul.
+     * Memastikan pembuat media sesuai jika media sudah memiliki creator_id.
+     */
+    private function ensureCanModify(Media $media): ?JsonResponse
+    {
+        if ($media->creator_id !== null && $media->creator_id !== auth('api')->id()) {
+            return response()->json([
+                'message' => 'Anda tidak memiliki izin untuk mengubah atau menghapus media milik creator lain.',
+            ], 403);
+        }
+
+        return null;
+    }
+
+    /**
+     * Menampilkan daftar seluruh media beserta filter pencarian judul (public).
      */
     public function index(Request $request): AnonymousResourceCollection
     {
-        $query = Media::query();
-
-        if ($request->filled('search') || $request->filled('title')) {
-            $keyword = $request->input('search', $request->input('title'));
-            $query->where('title', 'like', '%' . $keyword . '%');
-        }
-
-        if ($request->filled('media_type')) {
-            $query->where('media_type', $request->input('media_type'));
-        }
-
-        if ($request->filled('genre')) {
-            $query->where('genre', 'like', '%' . $request->input('genre') . '%');
-        }
-
-        if ($request->has('available')) {
-            $available = filter_var($request->input('available'), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
-            if ($available !== null) {
-                $query->where('available', $available);
-            }
-        }
+        $query = Media::with('creator');
+        $this->applyMediaFilters($query, $request);
 
         return MediaResource::collection($query->latest('id')->get());
     }
@@ -48,7 +46,11 @@ class MediaController extends Controller
      */
     public function store(StoreMediaRequest $request): JsonResponse
     {
-        $media = Media::create($request->validated());
+        $payload = $this->prepareMediaPayload($request, $request->validated());
+        $payload['creator_id'] = auth('api')->id();
+
+        $media = Media::create($payload);
+        $media->load('creator');
 
         return (new MediaResource($media))
             ->additional(['message' => 'Media berhasil ditambahkan.'])
@@ -57,11 +59,11 @@ class MediaController extends Controller
     }
 
     /**
-     * Menampilkan detail satu media beserta pengguna yang mengoleksinya.
+     * Menampilkan detail satu media beserta creator dan pengguna yang mengoleksinya (public).
      */
     public function show(Media $media): MediaResource
     {
-        $media->load('users');
+        $media->load(['creator', 'users']);
 
         return new MediaResource($media);
     }
@@ -69,19 +71,29 @@ class MediaController extends Controller
     /**
      * Memperbarui data media yang sudah ada.
      */
-    public function update(UpdateMediaRequest $request, Media $media): MediaResource
+    public function update(UpdateMediaRequest $request, Media $media): MediaResource|JsonResponse
     {
-        $media->update($request->validated());
+        if ($denied = $this->ensureCanModify($media)) {
+            return $denied;
+        }
 
-        return (new MediaResource($media->fresh()))
+        $payload = $this->prepareMediaPayload($request, $request->validated(), $media);
+        $media->update($payload);
+
+        return (new MediaResource($media->fresh('creator')))
             ->additional(['message' => 'Media berhasil diperbarui.']);
     }
 
     /**
-     * Menghapus media dari sistem.
+     * Menghapus media dari sistem beserta file cover jika ada.
      */
     public function destroy(Media $media): JsonResponse
     {
+        if ($denied = $this->ensureCanModify($media)) {
+            return $denied;
+        }
+
+        $this->deleteCoverFile($media->cover_path);
         $media->delete();
 
         return response()->json([

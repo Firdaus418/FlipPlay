@@ -28,6 +28,13 @@ class MediaResource extends JsonResource
 
         return [
             'id' => $this->id,
+            'creator_id' => $this->creator_id,
+            'creator' => $this->whenLoaded('creator', fn () => [
+                'id' => $this->creator->id,
+                'name' => $this->creator->name,
+                'username' => $this->creator->username,
+                'role' => $this->creator->role,
+            ]),
             'code' => $this->code,
             'title' => $this->title,
             'media_type' => $this->media_type,
@@ -37,6 +44,8 @@ class MediaResource extends JsonResource
             'release_year' => $this->release_year,
             'rating' => $this->rating,
             'available' => $this->available,
+            'cover_path' => $this->cover_path,
+            'cover_url' => $this->cover_path ? asset('storage/' . $this->cover_path) : null,
             'details' => $details,
             'added_at' => $this->whenPivotLoaded('media_user', fn () => $this->pivot->created_at?->toISOString()),
             'users' => UserResource::collection($this->whenLoaded('users')),

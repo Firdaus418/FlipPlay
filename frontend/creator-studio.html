@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creator Studio — FlipPlay!</title>
+  <link rel="stylesheet" href="/src/styles/main.css" />
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex flex-col">
+  <div id="navbar-mount"></div>
+
+  <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full">
+    <!-- Loading State while verifying auth & role with backend -->
+    <div id="studio-loading" class="flex flex-col items-center justify-center py-28">
+      <div class="w-12 h-12 border-4 border-pink-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+      <p class="text-pink-300 text-sm font-semibold">Memverifikasi hak akses Creator Studio...</p>
+    </div>
+
+    <!-- Access Denied Panel (401 Guest or 403 Regular User) -->
+    <div id="access-denied-panel" class="hidden max-w-xl mx-auto my-12 bg-gray-950 border border-red-500/40 rounded-2xl p-8 text-center shadow-2xl">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-red-500/15 border border-red-500/30 text-red-400 mb-4">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+        </svg>
+      </div>
+      <span id="denied-status-badge" class="inline-block text-[11px] font-bold tracking-wider uppercase px-3 py-1 rounded-full bg-red-500/20 text-red-300 border border-red-500/30 mb-3">
+        HTTP 403
+      </span>
+      <h1 id="denied-title" class="text-2xl font-bold text-white mb-2">Akses Ditolak</h1>
+      <p id="denied-message" class="text-sm text-gray-400 mb-6">Fitur Creator Studio hanya dapat diakses oleh pengguna dengan role creator.</p>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <a id="denied-primary-cta" href="index.html" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors">
+          Kembali ke Katalog
+        </a>
+        <a id="denied-secondary-cta" href="login.html?reason=auth_required" class="hidden bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-200 text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors">
+          Login Akun Lain
+        </a>
+      </div>
+    </div>
+
+    <!-- Creator Workspace (strictly hidden until server confirms role === creator) -->
+    <div id="studio-workspace" class="hidden space-y-8">
+      <!-- Header -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="inline-block px-3 py-1 mb-2 text-[11px] font-bold tracking-wider uppercase text-pink-300 bg-pink-950/60 border border-pink-800/50 rounded-full">
+            Khusus Role: CREATOR
+          </span>
+          <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Creator Studio</h1>
+          <p class="text-sm text-gray-400 mt-1">Kelola konten dan unggah cover via <code class="text-pink-300">FormData</code> ke FlipPlay! API.</p>
+        </div>
+        <a href="index.html" class="inline-flex items-center justify-center bg-gray-800 hover:bg-gray-700 border border-gray-700 text-sm font-semibold text-gray-200 px-4 py-2.5 rounded-xl transition-colors">
+          Lihat di Halaman Utama &rarr;
+        </a>
+      </div>
+
+      <!-- Summary Stats -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-gray-950 border border-gray-800 rounded-2xl p-4">
+          <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Total Konten</p>
+          <p id="stat-total" class="text-2xl font-extrabold text-white mt-1">0</p>
+        </div>
+        <div class="bg-gray-950 border border-gray-800 rounded-2xl p-4">
+          <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Streaming Video</p>
+          <p id="stat-video" class="text-2xl font-extrabold text-indigo-400 mt-1">0</p>
+        </div>
+        <div class="bg-gray-950 border border-gray-800 rounded-2xl p-4">
+          <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Digital Reading</p>
+          <p id="stat-reading" class="text-2xl font-extrabold text-purple-400 mt-1">0</p>
+        </div>
+        <div class="bg-gray-950 border border-gray-800 rounded-2xl p-4">
+          <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Dengan Cover API</p>
+          <p id="stat-covers" class="text-2xl font-extrabold text-pink-400 mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Main Grid: Form + Content List -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Create / Edit Form -->
+        <section class="lg:col-span-5 bg-gray-950 border border-gray-800 rounded-2xl p-6 shadow-2xl">
+          <div class="flex items-center justify-between gap-2 mb-5">
+            <div>
+              <h2 id="form-heading" class="text-xl font-bold text-white">Tambah Konten Baru</h2>
+              <p id="form-subtitle" class="text-xs text-gray-400 mt-0.5">Mengirim <code class="text-indigo-300">POST /api/creator/media</code></p>
+            </div>
+            <button
+              type="button"
+              id="cancel-edit-btn"
+              class="hidden text-xs font-semibold text-gray-300 hover:text-white bg-gray-800 hover:bg-gray-700 border border-gray-700 px-3 py-1.5 rounded-lg transition-colors"
+            >
+              Batal Edit
+            </button>
+          </div>
+
+          <div id="form-banner" class="hidden mb-5"></div>
+
+          <form id="media-form" novalidate class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-1">
+                <label for="code" class="block text-xs font-semibold text-gray-300 mb-1.5">Kode <span class="text-gray-500 font-normal">(opsional)</span></label>
+                <input
+                  type="text"
+                  id="code"
+                  name="code"
+                  placeholder="VID-101"
+                  class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-pink-500 focus:ring-1 focus:ring-pink-500"
+                />
+                <p data-error-for="code" class="hidden text-xs text-red-400 mt-1"></p>
+              </div>
+              <div class="sm:col-span-2">
+                <label for="title" class="block text-xs font-semibold text-gray-300 mb-1.5">Judul Konten *</label>
+                <input
+                  type="text"
+                  id="title"
+                  name="title"
+                  placeholder="Contoh: Frieren: Beyond Journey's End"
+                  class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-pink-500 focus:ring-1 focus:ring-pink-500"
+                />
+                <p data-error-for="title" class="hidden text-xs text-red-400 mt-1"></p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="media_type" class="block text-xs font-semibold text-gray-300 mb-1.5">Tipe Media *</label>
+                <select
+                  id="media_type"
+                  name="media_type"
+                  class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-pink-500 focus:ring-1 focus:ring-pink-500"
+                >
+                  <option value="video">video (Streaming Video)</option>
+                  <option value="reading">reading (Digital Reading)</option>
+                </select>
+                <p data-error-for="media_type" class="hidden text-xs text-red-400 mt-1"></p>
+              </div>
+              <div>
+                <label for="category" class="block text-xs font-semibold text-gray-300 mb-1.5">Kategori *</label>
+                <input
+                  type="text"
+                  id="category"
+                  name="category"
+                  list="category-suggestions"
+                  placeholder="Streaming Anime"
+                  class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-pink-500 focus:ring-1 focus:ring-pink-500"
+                />
+                <datalist id="category-suggestions">
+                  <option value="Streaming Anime"></option>
+                  <option value="Serial Drama"></option>
+                  <option value="Digital Manga"></option>
+                  <option value="Light Novel"></option>
+                </datalist>
+                <p data-error-for="category" class="hidden text-xs text-red-400 mt-1"></p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-1">
+                <label for="genre" class="block text-xs font-semibold text-gray-300 mb-1.5">Genre *</label>
+                <input
+                  type="text"
+                  id="genre"
+                  name="genre"
+                  placeholder="Fantasy"
+                  class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-pink-500 focus:ring-1 focus:ring-pink-500"
+                />
+                <p data-error-for="genre" class="hidden text-xs text-red-400 mt-1"></p>
+              </div>
+              <div>
+                <label for="release_year" class="block text-xs font-semibold text-gray-300 mb-1.5">Tahun Rilis *</label>
+                <input
+                  type="number"
+                  id="release_year"
+                  name="release_year"
+                  placeholder="2024"
+                  min="1900"
+                  max="2100"
+                  class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-pink-500 focus:ring-1 focus:ring-pink-500"
+                />
+                <p data-error-for="release_year" class="hidden text-xs text-red-400 mt-1"></p>
+              </div>
+              <div>
+                <label for="rating" class="block text-xs font-semibold text-gray-300 mb-1.5">Rating (0–10) *</label>
+                <input
+                  type="number"
+                  step="0.1"
+                  id="rating"
+                  name="rating"
+                  placeholder="8.9"
+                  min="0"
+                  max="10"
+                  class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-pink-500 focus:ring-1 focus:ring-pink-500"
+                />
+                <p data-error-for="rating" class="hidden text-xs text-red-400 mt-1"></p>
+              </div>
+            </div>
+
+            <!-- Dynamic Video Fields -->
+            <div id="video-fields" class="bg-gray-900/60 border border-gray-800 rounded-xl p-4 space-y-3">
+              <p class="text-[11px] font-bold text-indigo-300 uppercase tracking-wider">Detail Streaming Video</p>
+              <div>
+                <label for="studio" class="block text-xs font-medium text-gray-300 mb-1">Studio</label>
+                <input
+                  type="text"
+                  id="studio"
+                  name="studio"
+                  placeholder="Madhouse"
+                  class="w-full bg-gray-950 border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500"
+                />
+                <p data-error-for="studio" class="hidden text-xs text-red-400 mt-1"></p>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="total_episodes" class="block text-xs font-medium text-gray-300 mb-1">Total Episode</label>
+                  <input
+                    type="number"
+                    id="total_episodes"
+                    name="total_episodes"
+                    min="1"
+                    placeholder="28"
+                    class="w-full bg-gray-950 border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500"
+                  />
+                  <p data-error-for="total_episodes" class="hidden text-xs text-red-400 mt-1"></p>
+                </div>
+                <div>
+                  <label for="duration_per_episode" class="block text-xs font-medium text-gray-300 mb-1">Durasi (menit)</label>
+                  <input
+                    type="number"
+                    id="duration_per_episode"
+                    name="duration_per_episode"
+                    min="1"
+                    placeholder="24"
+                    class="w-full bg-gray-950 border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500"
+                  />
+                  <p data-error-for="duration_per_episode" class="hidden text-xs text-red-400 mt-1"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dynamic Reading Fields -->
+            <div id="reading-fields" class="hidden bg-gray-900/60 border border-gray-800 rounded-xl p-4 space-y-3">
+              <p class="text-[11px] font-bold text-purple-300 uppercase tracking-wider">Detail Digital Reading</p>
+              <div>
+                <label for="author" class="block text-xs font-medium text-gray-300 mb-1">Author</label>
+                <input
+                  type="text"
+                  id="author"
+                  name="author"
+                  placeholder="Eiichiro Oda"
+                  class="w-full bg-gray-950 border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-purple-500"
+                />
+                <p data-error-for="author" class="hidden text-xs text-red-400 mt-1"></p>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="total_chapters" class="block text-xs font-medium text-gray-300 mb-1">Total Chapter</label>
+                  <input
+                    type="number"
+                    id="total_chapters"
+                    name="total_chapters"
+                    min="1"
+                    placeholder="120"
+                    class="w-full bg-gray-950 border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-purple-500"
+                  />
+                  <p data-error-for="total_chapters" class="hidden text-xs text-red-400 mt-1"></p>
+                </div>
+                <div>
+                  <label for="total_volumes" class="block text-xs font-medium text-gray-300 mb-1">Total Volume</label>
+                  <input
+                    type="number"
+                    id="total_volumes"
+                    name="total_volumes"
+                    min="1"
+                    placeholder="12"
+                    class="w-full bg-gray-950 border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-purple-500"
+                  />
+                  <p data-error-for="total_volumes" class="hidden text-xs text-red-400 mt-1"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Cover Upload (FormData) -->
+            <div class="bg-gray-900/60 border border-dashed border-gray-700 rounded-xl p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <label for="cover" class="block text-xs font-semibold text-gray-200">
+                  Upload Cover Gambar <span class="text-gray-500 font-normal">(JPG/PNG/WEBP, maks 2MB)</span>
+                </label>
+                <button
+                  type="button"
+                  id="clear-cover-btn"
+                  class="hidden text-[11px] font-semibold text-red-300 hover:text-red-200"
+                >
+                  Hapus pilihan
+                </button>
+              </div>
+              <input
+                type="file"
+                id="cover"
+                name="cover"
+                accept="image/jpeg,image/png,image/webp"
+                class="block w-full text-xs text-gray-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-pink-600 file:text-white hover:file:bg-pink-700 cursor-pointer"
+              />
+              <p id="cover-helper" class="text-[11px] text-gray-500">Opsional. Dikirim sebagai <code class="text-pink-300">multipart/form-data</code>.</p>
+              <p data-error-for="cover" class="hidden text-xs text-red-400"></p>
+
+              <div id="cover-preview-wrap" class="hidden items-center gap-3 pt-1">
+                <img id="cover-preview-img" src="" alt="Preview cover" class="w-16 h-20 object-cover rounded-lg border border-gray-700 bg-gray-950" />
+                <div class="text-xs text-gray-300 min-w-0">
+                  <p id="cover-preview-name" class="font-semibold truncate"></p>
+                  <p id="cover-preview-meta" class="text-gray-500 mt-0.5"></p>
+                </div>
+              </div>
+            </div>
+
+            <label class="flex items-center gap-2.5 text-sm text-gray-300 select-none cursor-pointer">
+              <input
+                type="checkbox"
+                id="available"
+                name="available"
+                checked
+                class="w-4 h-4 rounded border-gray-600 bg-gray-900 text-pink-600 focus:ring-pink-500"
+              />
+              <span>Konten tersedia di katalog publik</span>
+            </label>
+
+            <button
+              type="submit"
+              id="media-submit-btn"
+              class="w-full bg-pink-600 hover:bg-pink-700 text-white font-semibold py-3 px-4 rounded-xl transition-all shadow-lg shadow-pink-500/20"
+            >
+              Simpan Konten Baru
+            </button>
+          </form>
+        </section>
+
+        <!-- Creator Content List -->
+        <section class="lg:col-span-7 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 class="text-xl font-bold text-white">Daftar Konten Saya</h2>
+            <div class="flex items-center gap-2">
+              <input
+                type="text"
+                id="studio-search"
+                placeholder="Cari konten saya..."
+                class="bg-gray-950 border border-gray-800 rounded-xl px-3.5 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-pink-500 w-48"
+              />
+              <button
+                type="button"
+                id="studio-refresh-btn"
+                class="bg-gray-800 hover:bg-gray-700 border border-gray-700 text-xs font-semibold text-gray-200 px-3.5 py-2 rounded-xl transition-colors"
+              >
+                Refresh
+              </button>
+            </div>
+          </div>
+
+          <div id="list-banner" class="hidden"></div>
+
+          <!-- List Loading State -->
+          <div id="list-loading" class="hidden flex flex-col items-center justify-center py-16 bg-gray-950/60 border border-gray-800 rounded-2xl">
+            <div class="w-9 h-9 border-4 border-pink-500 border-t-transparent rounded-full animate-spin mb-3"></div>
+            <p class="text-sm text-pink-300">Memuat daftar konten Creator Studio...</p>
+          </div>
+
+          <!-- List Error State -->
+          <div id="list-error" class="hidden bg-red-500/10 border border-red-500/40 rounded-2xl p-6 text-center">
+            <p id="list-error-message" class="text-sm text-red-300 mb-3">Gagal memuat konten.</p>
+            <button type="button" id="list-retry-btn" class="bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-4 py-2 rounded-lg">
+              Coba Lagi
+            </button>
+          </div>
+
+          <!-- List Empty State -->
+          <div id="list-empty" class="hidden bg-gray-950/70 border border-gray-800 rounded-2xl p-10 text-center">
+            <p class="text-base font-bold text-gray-200">Belum ada konten</p>
+            <p class="text-xs text-gray-400 mt-1">Gunakan formulir di sebelah kiri untuk menambahkan konten pertamamu.</p>
+          </div>
+
+          <!-- Items Container -->
+          <div id="creator-media-list" class="space-y-4"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-gray-950 border-t border-gray-800 text-gray-500 text-xs py-6 text-center">
+    <p>&copy; 2026 FlipPlay! &mdash; Creator Studio &amp; File Upload (FormData)</p>
+  </footer>
+
+  <script type="module" src="/src/pages/creatorStudio.js"></script>
+</body>
+</html>

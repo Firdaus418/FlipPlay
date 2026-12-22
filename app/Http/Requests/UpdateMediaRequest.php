@@ -16,6 +16,19 @@ class UpdateMediaRequest extends FormRequest
     }
 
     /**
+     * Normalize string booleans sent via multipart/form-data.
+     */
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('available') && is_string($this->input('available'))) {
+            $parsed = filter_var($this->input('available'), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+            if ($parsed !== null) {
+                $this->merge(['available' => $parsed]);
+            }
+        }
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
@@ -33,6 +46,7 @@ class UpdateMediaRequest extends FormRequest
             'release_year' => ['sometimes', 'required', 'integer', 'min:1900', 'max:2100'],
             'rating' => ['sometimes', 'required', 'numeric', 'min:0', 'max:10'],
             'available' => ['sometimes', 'boolean'],
+            'cover' => ['sometimes', 'nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'studio' => ['sometimes', 'nullable', 'string', 'max:150'],
             'total_episodes' => ['sometimes', 'nullable', 'integer', 'min:1'],
             'duration_per_episode' => ['sometimes', 'nullable', 'integer', 'min:1'],
@@ -56,6 +70,10 @@ class UpdateMediaRequest extends FormRequest
             'media_type.in' => 'Tipe media harus bernilai video atau reading.',
             'rating.min' => 'Rating minimal bernilai 0.',
             'rating.max' => 'Rating maksimal bernilai 10.',
+            'cover.file' => 'Cover harus berupa file yang valid.',
+            'cover.image' => 'Cover harus berupa file gambar.',
+            'cover.mimes' => 'Format cover harus berupa jpg, jpeg, png, atau webp.',
+            'cover.max' => 'Ukuran cover maksimal adalah 2048 KB (2 MB).',
         ];
     }
 }

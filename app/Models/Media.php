@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Media extends Model
@@ -13,6 +14,7 @@ class Media extends Model
     protected $table = 'media';
 
     protected $fillable = [
+        'creator_id',
         'code',
         'title',
         'media_type',
@@ -21,6 +23,7 @@ class Media extends Model
         'release_year',
         'rating',
         'available',
+        'cover_path',
         'studio',
         'total_episodes',
         'duration_per_episode',
@@ -45,6 +48,14 @@ class Media extends Model
             'total_chapters' => 'integer',
             'total_volumes' => 'integer',
         ];
+    }
+
+    /**
+     * Creator yang mengelola media ini.
+     */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'creator_id');
     }
 
     /**

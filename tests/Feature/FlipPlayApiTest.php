@@ -7,10 +7,25 @@ use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+use Tymon\JWTAuth\Facades\JWTAuth;
 
 class FlipPlayApiTest extends TestCase
 {
     use RefreshDatabase;
+
+    private function createCreator(array $overrides = []): User
+    {
+        return User::factory()->creator()->create($overrides);
+    }
+
+    private function authHeadersFor(User $user): array
+    {
+        $token = JWTAuth::fromUser($user);
+        auth('api')->unsetToken();
+        auth('api')->forgetUser();
+
+        return ['Authorization' => 'Bearer ' . $token];
+    }
 
     private function createSampleVideoMedia(array $overrides = []): Media
     {
@@ -31,6 +46,8 @@ class FlipPlayApiTest extends TestCase
 
     public function test_can_create_media_happy_path(): void
     {
+        $creator = $this->createCreator();
+
         $payload = [
             'code' => 'VID-999',
             'title' => 'Frieren: Beyond Journey\'s End',
@@ -45,22 +62,30 @@ class FlipPlayApiTest extends TestCase
             'duration_per_episode' => 24,
         ];
 
-        $response = $this->postJson('/api/media', $payload);
+        $response = $this->withHeaders($this->authHeadersFor($creator))
+            ->postJson('/api/media', $payload);
 
         $response->assertCreated()
             ->assertJsonPath('message', 'Media berhasil ditambahkan.')
+            ->assertJsonPath('data.creator_id', $creator->id)
             ->assertJsonPath('data.title', 'Frieren: Beyond Journey\'s End')
             ->assertJsonPath('data.media_type_label', 'Streaming Video')
             ->assertJsonPath('data.details.studio', 'Madhouse');
 
-        $this->assertDatabaseHas('media', ['title' => 'Frieren: Beyond Journey\'s End']);
+        $this->assertDatabaseHas('media', [
+            'title' => 'Frieren: Beyond Journey\'s End',
+            'creator_id' => $creator->id,
+        ]);
     }
 
     public function test_cannot_create_media_with_empty_or_duplicate_title(): void
     {
-        $this->createSampleVideoMedia(['title' => 'Naruto Shippuden']);
+        $creator = $this->createCreator();
+        $headers = $this->authHeadersFor($creator);
 
-        $emptyTitleResponse = $this->postJson('/api/media', [
+        $this->createSampleVideoMedia(['title' => 'Naruto Shippuden', 'creator_id' => $creator->id]);
+
+        $emptyTitleResponse = $this->withHeaders($headers)->postJson('/api/media', [
             'title' => '',
             'media_type' => 'video',
             'category' => 'Streaming Anime',
@@ -72,7 +97,7 @@ class FlipPlayApiTest extends TestCase
         $emptyTitleResponse->assertStatus(422)
             ->assertJsonValidationErrors(['title']);
 
-        $duplicateTitleResponse = $this->postJson('/api/media', [
+        $duplicateTitleResponse = $this->withHeaders($headers)->postJson('/api/media', [
             'title' => 'Naruto Shippuden',
             'media_type' => 'video',
             'category' => 'Streaming Anime',
@@ -85,7 +110,7 @@ class FlipPlayApiTest extends TestCase
             ->assertJsonValidationErrors(['title']);
     }
 
-    public function test_can_list_and_search_media_by_title(): void
+    public function test_can_list_and_search_media_by_title_publicly(): void
     {
         $this->createSampleVideoMedia(['code' => 'VID-010', 'title' => 'Alice in Borderland']);
         $this->createSampleVideoMedia(['code' => 'VID-011', 'title' => 'Cowboy Bebop']);
@@ -100,7 +125,7 @@ class FlipPlayApiTest extends TestCase
             ->assertJsonPath('data.0.title', 'Alice in Borderland');
     }
 
-    public function test_can_show_media_detail_with_loaded_users(): void
+    public function test_can_show_media_detail_with_loaded_users_publicly(): void
     {
         $user = User::factory()->create([
             'name' => 'Shofwan Alif',
@@ -120,10 +145,13 @@ class FlipPlayApiTest extends TestCase
 
     public function test_can_update_media_partially_and_reject_duplicate_title(): void
     {
-        $first = $this->createSampleVideoMedia(['code' => 'VID-020', 'title' => 'First Title']);
-        $second = $this->createSampleVideoMedia(['code' => 'VID-021', 'title' => 'Second Title']);
+        $creator = $this->createCreator();
+        $headers = $this->authHeadersFor($creator);
 
-        $patchResponse = $this->patchJson("/api/media/{$first->id}", [
+        $first = $this->createSampleVideoMedia(['code' => 'VID-020', 'title' => 'First Title', 'creator_id' => $creator->id]);
+        $second = $this->createSampleVideoMedia(['code' => 'VID-021', 'title' => 'Second Title', 'creator_id' => $creator->id]);
+
+        $patchResponse = $this->withHeaders($headers)->patchJson("/api/media/{$first->id}", [
             'rating' => 9.8,
             'available' => false,
         ]);
@@ -133,7 +161,7 @@ class FlipPlayApiTest extends TestCase
             ->assertJsonPath('data.rating', 9.8)
             ->assertJsonPath('data.available', false);
 
-        $duplicateResponse = $this->patchJson("/api/media/{$first->id}", [
+        $duplicateResponse = $this->withHeaders($headers)->patchJson("/api/media/{$first->id}", [
             'title' => $second->title,
         ]);
 
@@ -144,11 +172,12 @@ class FlipPlayApiTest extends TestCase
     public function test_can_manage_user_collection_happy_and_error_paths(): void
     {
         $user = User::factory()->create(['username' => 'kolektor_1']);
+        $headers = $this->authHeadersFor($user);
         $availableMedia = $this->createSampleVideoMedia(['code' => 'VID-030', 'title' => 'Available Show', 'available' => true]);
         $unavailableMedia = $this->createSampleVideoMedia(['code' => 'VID-031', 'title' => 'Unavailable Show', 'available' => false]);
 
         // Tambah media tersedia ke koleksi (Happy path)
-        $addResponse = $this->postJson("/api/users/{$user->id}/collection", [
+        $addResponse = $this->withHeaders($headers)->postJson("/api/users/{$user->id}/collection", [
             'media_id' => $availableMedia->id,
         ]);
         $addResponse->assertCreated()
@@ -157,38 +186,40 @@ class FlipPlayApiTest extends TestCase
             ->assertJsonPath('data.collection.0.id', $availableMedia->id);
 
         // Tambah media yang sama 2 kali (Error path: 409 Conflict)
-        $duplicateAddResponse = $this->postJson("/api/users/{$user->id}/collection", [
+        $duplicateAddResponse = $this->withHeaders($headers)->postJson("/api/users/{$user->id}/collection", [
             'media_id' => $availableMedia->id,
         ]);
         $duplicateAddResponse->assertStatus(409)
             ->assertJsonPath('message', 'Media sudah ada di dalam koleksi pengguna.');
 
         // Tambah media yang tidak tersedia (Error path: 422)
-        $unavailableAddResponse = $this->postJson("/api/users/{$user->id}/collection", [
+        $unavailableAddResponse = $this->withHeaders($headers)->postJson("/api/users/{$user->id}/collection", [
             'media_id' => $unavailableMedia->id,
         ]);
         $unavailableAddResponse->assertStatus(422);
 
         // Lihat koleksi pengguna
-        $listCollectionResponse = $this->getJson("/api/users/{$user->id}/collection");
+        $listCollectionResponse = $this->withHeaders($headers)->getJson("/api/users/{$user->id}/collection");
         $listCollectionResponse->assertOk()
             ->assertJsonPath('data.collection_count', 1);
 
         // Hapus media dari koleksi pengguna (Happy path)
-        $removeResponse = $this->deleteJson("/api/users/{$user->id}/collection/{$availableMedia->id}");
+        $removeResponse = $this->withHeaders($headers)->deleteJson("/api/users/{$user->id}/collection/{$availableMedia->id}");
         $removeResponse->assertOk()
             ->assertJsonPath('message', 'Media berhasil dihapus dari koleksi pengguna.');
 
         // Hapus media yang tidak ada di koleksi (Error path: 404)
-        $missingRemoveResponse = $this->deleteJson("/api/users/{$user->id}/collection/{$availableMedia->id}");
+        $missingRemoveResponse = $this->withHeaders($headers)->deleteJson("/api/users/{$user->id}/collection/{$availableMedia->id}");
         $missingRemoveResponse->assertStatus(404);
     }
 
     public function test_can_delete_media(): void
     {
-        $media = $this->createSampleVideoMedia();
+        $creator = $this->createCreator();
+        $media = $this->createSampleVideoMedia(['creator_id' => $creator->id]);
 
-        $response = $this->deleteJson("/api/media/{$media->id}");
+        $response = $this->withHeaders($this->authHeadersFor($creator))
+            ->deleteJson("/api/media/{$media->id}");
 
         $response->assertOk()
             ->assertJsonPath('message', 'Media berhasil dihapus.');
@@ -196,14 +227,19 @@ class FlipPlayApiTest extends TestCase
         $this->assertDatabaseMissing('media', ['id' => $media->id]);
     }
 
-    public function test_database_seeder_populates_users_media_and_collection(): void
+    public function test_database_seeder_populates_users_and_roles_without_placeholder_media(): void
     {
         $this->seed(DatabaseSeeder::class);
 
         $this->assertDatabaseCount('users', 2);
-        $this->assertDatabaseCount('media', 5);
+        $this->assertDatabaseCount('media', 0);
 
         $shofwan = User::where('username', 'shofwan_alif')->firstOrFail();
-        $this->assertCount(4, $shofwan->media);
+        $budi = User::where('username', 'budi_santoso')->firstOrFail();
+
+        $this->assertSame('creator', $shofwan->role);
+        $this->assertSame('user', $budi->role);
+        $this->assertCount(0, $shofwan->media);
+        $this->assertCount(0, $shofwan->createdMedia);
     }
 }
