@@ -53,7 +53,8 @@ export function renderNavbar({ activePage = 'home', user = null } = {}) {
             <a href="vibe-grid.html" class="${linkClass(activePage === 'vibe-grid')}">Vibe Grid (Kitsu)</a>
             ${
               isAuthenticated
-                ? `<a href="collection.html" class="${linkClass(activePage === 'collection')}">Koleksi Saya</a>`
+                ? `<a href="collection.html" class="${linkClass(activePage === 'collection')}">Koleksi Saya</a>
+                   <a href="quiz.html" class="${linkClass(activePage === 'quiz')}">Quiz</a>`
                 : ''
             }
             ${
@@ -108,7 +109,8 @@ export function renderNavbar({ activePage = 'home', user = null } = {}) {
           <a href="vibe-grid.html" class="${mobileLinkClass(activePage === 'vibe-grid')}">Vibe Grid (Kitsu)</a>
           ${
             isAuthenticated
-              ? `<a href="collection.html" class="${mobileLinkClass(activePage === 'collection')}">Koleksi Saya</a>`
+              ? `<a href="collection.html" class="${mobileLinkClass(activePage === 'collection')}">Koleksi Saya</a>
+                 <a href="quiz.html" class="${mobileLinkClass(activePage === 'quiz')}">Quiz</a>`
               : ''
           }
           ${

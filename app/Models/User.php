@@ -70,6 +70,14 @@ class User extends Authenticatable implements JWTSubject
     }
 
     /**
+     * Daftar soal quiz milik pengguna.
+     */
+    public function quizQuestions(): HasMany
+    {
+        return $this->hasMany(QuizQuestion::class);
+    }
+
+    /**
      * Get the identifier that will be stored in the subject claim of the JWT.
      */
     public function getJWTIdentifier(): mixed

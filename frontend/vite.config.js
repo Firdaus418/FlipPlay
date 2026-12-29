@@ -23,6 +23,7 @@ export default defineConfig({
         register: resolve(__dirname, 'register.html'),
         creatorStudio: resolve(__dirname, 'creator-studio.html'),
         collection: resolve(__dirname, 'collection.html'),
+        quiz: resolve(__dirname, 'quiz.html'),
       },
     },
   },

@@ -1,0 +1,315 @@
+{
+  "info": {
+    "_postman_id": "c9a4d712-1b8f-4e3a-8c52-91a3e2f4b801",
+    "name": "FlipPlay API - UAP Quiz Tebak Judul",
+    "description": "Postman Collection untuk menguji fitur UAP Quiz Tebak Judul berdasarkan Sinopsis: Login JWT, Lihat Skor, Ambil Soal Baru (tanpa bocoran jawaban), Jawab Soal (benar/salah, ID tidak ada 422, ID di luar opsi salah, jawab 2x 409, milik user lain 403).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000", "type": "string" },
+    { "key": "user_token", "value": "", "type": "string" },
+    { "key": "other_user_token", "value": "", "type": "string" },
+    { "key": "question_id", "value": "", "type": "string" },
+    { "key": "selected_media_id", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "1 - Login User (Budi Seeder)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.token) pm.collectionVariables.set('user_token', json.token);",
+              "pm.test('Status 200 OK', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"email\": \"budi@flipplay.test\",\n    \"password\": \"password\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/auth/login",
+          "host": ["{{base_url}}"],
+          "path": ["api", "auth", "login"]
+        }
+      }
+    },
+    {
+      "name": "2 - Login User Lain (Shofwan Seeder, untuk uji 403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.token) pm.collectionVariables.set('other_user_token', json.token);",
+              "pm.test('Status 200 OK', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"email\": \"shofwan@flipplay.test\",\n    \"password\": \"password\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/auth/login",
+          "host": ["{{base_url}}"],
+          "path": ["api", "auth", "login"]
+        }
+      }
+    },
+    {
+      "name": "3 - Get Quiz Score (Protected)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Has score fields', () => {",
+              "    const d = pm.response.json().data;",
+              "    pm.expect(d).to.have.all.keys('score', 'correct_count', 'wrong_count', 'answered_count');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+        },
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{base_url}}/api/quiz/score",
+          "host": ["{{base_url}}"],
+          "path": ["api", "quiz", "score"]
+        }
+      }
+    },
+    {
+      "name": "4 - Create Quiz Question (Tanpa Bocoran Jawaban)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.data && json.data.id) {",
+              "    pm.collectionVariables.set('question_id', json.data.id);",
+              "}",
+              "if (json.data && json.data.options && json.data.options.length > 0) {",
+              "    pm.collectionVariables.set('selected_media_id', json.data.options[0].id);",
+              "}",
+              "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+              "pm.test('Has 4 options and hides correct answer', () => {",
+              "    pm.expect(json.data.options).to.have.lengthOf(4);",
+              "    pm.expect(json.data).to.not.have.property('media_id');",
+              "    pm.expect(json.data).to.not.have.property('is_correct');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+        },
+        "method": "POST",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{base_url}}/api/quiz/questions",
+          "host": ["{{base_url}}"],
+          "path": ["api", "quiz", "questions"]
+        }
+      }
+    },
+    {
+      "name": "5 - Answer Quiz With Other User (Expect 403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 403 Forbidden', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{other_user_token}}", "type": "string" }]
+        },
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"media_id\": {{selected_media_id}}\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/quiz/questions/{{question_id}}/answer",
+          "host": ["{{base_url}}"],
+          "path": ["api", "quiz", "questions", "{{question_id}}", "answer"]
+        }
+      }
+    },
+    {
+      "name": "6 - Answer Quiz With Non-Existent media_id (Expect 422)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 422 Unprocessable Content', () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+        },
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"media_id\": 999999\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/quiz/questions/{{question_id}}/answer",
+          "host": ["{{base_url}}"],
+          "path": ["api", "quiz", "questions", "{{question_id}}", "answer"]
+        }
+      }
+    },
+    {
+      "name": "7 - Answer Quiz Question (Valid Option)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Contains result and updated score', () => {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.data).to.have.property('is_correct');",
+              "    pm.expect(json.score).to.have.property('score');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+        },
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"media_id\": {{selected_media_id}}\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/quiz/questions/{{question_id}}/answer",
+          "host": ["{{base_url}}"],
+          "path": ["api", "quiz", "questions", "{{question_id}}", "answer"]
+        }
+      }
+    },
+    {
+      "name": "8 - Answer Same Question Twice (Expect 409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 409 Conflict', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+        },
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"media_id\": {{selected_media_id}}\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/quiz/questions/{{question_id}}/answer",
+          "host": ["{{base_url}}"],
+          "path": ["api", "quiz", "questions", "{{question_id}}", "answer"]
+        }
+      }
+    },
+    {
+      "name": "9 - Access Quiz Without Token (Expect 401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 401 Unauthorized', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{base_url}}/api/quiz/score",
+          "host": ["{{base_url}}"],
+          "path": ["api", "quiz", "score"]
+        }
+      }
+    }
+  ]
+}

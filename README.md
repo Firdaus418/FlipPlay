@@ -16,6 +16,11 @@
   - Edit konten dengan cover opsional menggunakan Laravel method spoofing (`POST /api/creator/media/{id}` + `_method=PATCH`).
   - Ganti cover secara langsung (`POST /api/creator/media/{id}/cover`).
   - Gambar disajikan dari `public/storage/covers/...` melalui properti `cover_url` dari API.
+- **Quiz Tebak Judul dari Sinopsis (UAP Development Challenge)**:
+  - Pengguna terautentikasi dapat mengambil 1 soal acak (sinopsis + 4 pilihan judul acak dari katalog tersedia, tanpa membocorkan jawaban benar), bahkan sebelum soal sebelumnya dijawab.
+  - Jawaban dikirim sebagai `media_id`; validasi benar/salah dilakukan sepenuhnya di backend (ID media tidak ada → `422`, ID valid di luar 4 opsi → dianggap salah, soal hanya bisa dijawab 1 kali → `409`, hanya pemilik soal → `403`).
+  - Sebelum dijawab, UI hanya menampilkan sinopsis dan 4 pilihan judul (tanpa batas waktu, papan peringkat, tingkat kesulitan, maupun riwayat soal).
+  - Creator dapat mengisi/memperbarui kolom `synopsis` pada media melalui Creator Studio.
 - **UX & Keamanan Frontend**:
   - Loading state pada seluruh proses `fetch` dan submit form.
   - Penanganan pesan error global (`401`, `403`, `404`, `409`, `500`, CORS/network) serta **error validasi `422` per field**.
@@ -195,6 +200,9 @@ Dokumentasi lengkap (parameter, header, contoh JSON/`FormData`, format respons &
 | `GET` | `/api/users/{user}/collection` | Ya (Bearer) | Owner (`user`/`creator`) | Melihat koleksi pribadi sendiri |
 | `POST` | `/api/users/{user}/collection` | Ya (Bearer) | Owner (`user`/`creator`) | Menambahkan media ke koleksi pribadi |
 | `DELETE` | `/api/users/{user}/collection/{media}` | Ya (Bearer) | Owner (`user`/`creator`) | Menghapus media dari koleksi pribadi |
+| `GET` | `/api/quiz/score` | Ya (Bearer) | Owner (All Authenticated) | Melihat skor quiz milik sendiri |
+| `POST` | `/api/quiz/questions` | Ya (Bearer) | All Authenticated | Mengambil 1 soal quiz baru (sinopsis + 4 pilihan acak tanpa jawaban benar) |
+| `POST` | `/api/quiz/questions/{quizQuestion}/answer` | Ya (Bearer) | Owner (All Authenticated) | Menjawab soal quiz 1 kali berdasarkan `media_id` |
 | `GET` | `/api/creator/media` | Ya (Bearer) | `creator` | Daftar media milik creator aktif |
 | `POST` | `/api/creator/media` | Ya (Bearer) | `creator` | Menambah konten baru (mendukung upload `cover` via `form-data`) |
 | `GET` | `/api/creator/media/{media}` | Ya (Bearer) | `creator` (Owner) | Detail media milik creator aktif |

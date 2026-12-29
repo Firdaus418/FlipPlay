@@ -34,6 +34,9 @@ Authorization: Bearer <jwt_token>
 | `GET` | `/api/users/{user}/collection` | Ya (Bearer) | Owner (`user`/`creator`) | Menampilkan koleksi media pribadi milik sendiri |
 | `POST` | `/api/users/{user}/collection` | Ya (Bearer) | Owner (`user`/`creator`) | Menambahkan media ke dalam koleksi pribadi sendiri |
 | `DELETE` | `/api/users/{user}/collection/{media}` | Ya (Bearer) | Owner (`user`/`creator`) | Menghapus media dari koleksi pribadi sendiri |
+| `GET` | `/api/quiz/score` | Ya (Bearer) | Owner (All Authenticated) | Menampilkan skor quiz milik pengguna aktif |
+| `POST` | `/api/quiz/questions` | Ya (Bearer) | All Authenticated | Membuat 1 soal quiz baru (sinopsis + 4 pilihan acak tanpa menandai jawaban benar) |
+| `POST` | `/api/quiz/questions/{quizQuestion}/answer` | Ya (Bearer) | Owner (All Authenticated) | Menjawab 1 soal quiz (1x jawab, `media_id` wajib ada di katalog) |
 | `GET` | `/api/creator/media` | Ya (Bearer) | `creator` | Menampilkan daftar media milik creator yang sedang login |
 | `POST` | `/api/creator/media` | Ya (Bearer) | `creator` | Menambahkan media baru di Creator Studio (mendukung upload `cover`) |
 | `GET` | `/api/creator/media/{media}` | Ya (Bearer) | `creator` (Owner) | Menampilkan detail satu media milik creator |

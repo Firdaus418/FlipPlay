@@ -313,6 +313,11 @@ async function openDetailModal(mediaId) {
             <div>
               <h4 class="text-2xl font-bold text-white leading-tight">${escapeHtml(media.title)}</h4>
               <p class="text-sm text-gray-400 mt-1">${escapeHtml(media.category)} &bull; ${escapeHtml(media.genre)} &bull; ${escapeHtml(media.release_year)}</p>
+              ${
+                media.synopsis
+                  ? `<p class="text-sm text-gray-300 mt-3 leading-relaxed">${escapeHtml(media.synopsis)}</p>`
+                  : ''
+              }
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2">

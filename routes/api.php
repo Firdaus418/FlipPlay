@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CreatorStudioController;
 use App\Http\Controllers\Api\MediaController;
+use App\Http\Controllers\Api\QuizController;
 use App\Http\Controllers\Api\UserCollectionController;
 use Illuminate\Support\Facades\Route;
 
@@ -40,6 +41,17 @@ Route::middleware('auth:api')->group(function () {
     Route::get('/users/{user}/collection', [UserCollectionController::class, 'index']);
     Route::post('/users/{user}/collection', [UserCollectionController::class, 'store']);
     Route::delete('/users/{user}/collection/{media}', [UserCollectionController::class, 'destroy']);
+
+    /*
+    |--------------------------------------------------------------------------
+    | Quiz Routes (Wajib JWT: auth:api)
+    |--------------------------------------------------------------------------
+    */
+    Route::prefix('quiz')->group(function () {
+        Route::get('/score', [QuizController::class, 'score']);
+        Route::post('/questions', [QuizController::class, 'createQuestion']);
+        Route::post('/questions/{quizQuestion}/answer', [QuizController::class, 'answer']);
+    });
 
     /*
     |--------------------------------------------------------------------------

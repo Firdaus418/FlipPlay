@@ -41,6 +41,7 @@ class MediaResource extends JsonResource
             'media_type_label' => $this->getMediaTypeLabel(),
             'category' => $this->category,
             'genre' => $this->genre,
+            'synopsis' => $this->synopsis,
             'release_year' => $this->release_year,
             'rating' => $this->rating,
             'available' => $this->available,

@@ -163,6 +163,7 @@ function enterEditMode(media) {
   form.querySelector('[name="media_type"]').value = media.media_type || 'video';
   form.querySelector('[name="category"]').value = media.category || '';
   form.querySelector('[name="genre"]').value = media.genre || '';
+  form.querySelector('[name="synopsis"]').value = media.synopsis || '';
   form.querySelector('[name="release_year"]').value = media.release_year ?? '';
   form.querySelector('[name="rating"]').value = media.rating ?? '';
   availableCheckbox.checked = Boolean(media.available);
@@ -201,6 +202,10 @@ function buildMediaFormData() {
   fd.append('media_type', type);
   fd.append('category', form.querySelector('[name="category"]').value.trim());
   fd.append('genre', form.querySelector('[name="genre"]').value.trim());
+  const synopsis = form.querySelector('[name="synopsis"]').value.trim();
+  if (synopsis || editingMediaId !== null) {
+    fd.append('synopsis', synopsis);
+  }
   fd.append('release_year', form.querySelector('[name="release_year"]').value.trim());
   fd.append('rating', form.querySelector('[name="rating"]').value.trim());
   fd.append('available', availableCheckbox.checked ? 'true' : 'false');
